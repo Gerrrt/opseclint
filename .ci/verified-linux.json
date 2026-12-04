@@ -4,6 +4,54 @@
   "rules_indexed": 251,
   "results": [
     {
+      "id": "disable-audit",
+      "description": "Manipulating the Linux audit subsystem — defense/telemetry impairment",
+      "techniques": [
+        "T1685.004"
+      ],
+      "claimed": [
+        "Audit subsystem tampering (proc_creation_lnx)"
+      ],
+      "status": "unverified",
+      "not_firing": [
+        "Audit Rules Deleted Via Auditctl"
+      ]
+    },
+    {
+      "id": "histfile-tamper",
+      "description": "Disabling shell history (HISTFILE) — impairing command logging",
+      "techniques": [
+        "T1690"
+      ],
+      "claimed": [
+        "Shell history logging disabled (proc_creation_lnx)"
+      ],
+      "status": "unverified",
+      "not_firing": [
+        "ESXi Syslog Configuration Change Via ESXCLI"
+      ]
+    },
+    {
+      "id": "iptables-flush",
+      "description": "Flushing firewall rules — defense impairment",
+      "techniques": [
+        "T1686"
+      ],
+      "claimed": [
+        "Firewall rules flushed (proc_creation_lnx)"
+      ],
+      "status": "unverified",
+      "not_firing": [
+        "Bpfdoor TCP Ports Redirect",
+        "Disable System Firewall",
+        "Disabling Security Tools",
+        "Disabling Security Tools - Builtin",
+        "Flush Iptables Ufw Chain",
+        "Modify System Firewall",
+        "UFW Disable Attempt"
+      ]
+    },
+    {
       "id": "authorized-keys",
       "description": "Modification of SSH authorized_keys — persistence / account manipulation",
       "techniques": [
@@ -30,39 +78,6 @@
       }
     },
     {
-      "id": "clear-syslog-rm",
-      "description": "Deleting system logs under /var/log — log clearing (anti-forensics)",
-      "techniques": [
-        "T1070.002"
-      ],
-      "claimed": [
-        "System log tampering (file_event_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "clear-syslog-shred",
-      "description": "Shredding system logs under /var/log — log clearing (anti-forensics)",
-      "techniques": [
-        "T1070.002"
-      ],
-      "claimed": [
-        "System log tampering (file_event_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "clear-syslog-truncate",
-      "description": "Truncating system logs under /var/log — log clearing (anti-forensics)",
-      "techniques": [
-        "T1070.002"
-      ],
-      "claimed": [
-        "System log tampering (file_event_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
       "id": "cloud-imds",
       "description": "Querying the cloud instance metadata endpoint — credential theft",
       "techniques": [
@@ -70,17 +85,6 @@
       ],
       "claimed": [
         "Cloud instance metadata access (net_connection_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "disable-audit",
-      "description": "Manipulating the Linux audit subsystem — defense/telemetry impairment",
-      "techniques": [
-        "T1562.012"
-      ],
-      "claimed": [
-        "Audit subsystem tampering (proc_creation_lnx)"
       ],
       "status": "no-rule"
     },
@@ -106,39 +110,6 @@
       ],
       "claimed": [
         "Docker socket abuse (proc_creation_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "histfile-tamper",
-      "description": "Disabling shell history (HISTFILE) — impairing command logging",
-      "techniques": [
-        "T1562.003"
-      ],
-      "claimed": [
-        "Shell history logging disabled (proc_creation_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "iptables-flush",
-      "description": "Flushing firewall rules — defense impairment",
-      "techniques": [
-        "T1562.004"
-      ],
-      "claimed": [
-        "Firewall rules flushed (proc_creation_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "journal-vacuum",
-      "description": "journalctl --vacuum — deleting systemd journal logs (anti-forensics)",
-      "techniques": [
-        "T1070.002"
-      ],
-      "claimed": [
-        "systemd journal vacuum (proc_creation_lnx)"
       ],
       "status": "no-rule"
     },
@@ -290,17 +261,6 @@
       }
     },
     {
-      "id": "selinux-disable",
-      "description": "Disabling SELinux enforcement — defense impairment",
-      "techniques": [
-        "T1562.001"
-      ],
-      "claimed": [
-        "SELinux enforcement disabled (proc_creation_lnx)"
-      ],
-      "status": "no-rule"
-    },
-    {
       "id": "shadow-read",
       "description": "Access to /etc/shadow — password hash exposure",
       "techniques": [
@@ -371,6 +331,23 @@
       "status": "no-rule"
     },
     {
+      "id": "clear-syslog-truncate",
+      "description": "Truncating system logs under /var/log — log clearing (anti-forensics)",
+      "techniques": [
+        "T1685.006"
+      ],
+      "claimed": [
+        "System log tampering (file_event_lnx)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "SYSCALL",
+          "a0"
+        ]
+      }
+    },
+    {
       "id": "kernel-module-insmod",
       "description": "Loading a kernel module — potential rootkit / persistence",
       "techniques": [
@@ -434,6 +411,25 @@
         "missing_fields": [
           "SYSCALL",
           "exe"
+        ]
+      }
+    },
+    {
+      "id": "selinux-disable",
+      "description": "Disabling SELinux enforcement — defense impairment",
+      "techniques": [
+        "T1685"
+      ],
+      "claimed": [
+        "SELinux enforcement disabled (proc_creation_lnx)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "SYSCALL",
+          "a0",
+          "a1",
+          "a2"
         ]
       }
     },
@@ -553,6 +549,34 @@
       "status": "verified",
       "firing": [
         "File or Folder Permissions Change"
+      ]
+    },
+    {
+      "id": "clear-syslog-rm",
+      "description": "Deleting system logs under /var/log — log clearing (anti-forensics)",
+      "techniques": [
+        "T1685.006"
+      ],
+      "claimed": [
+        "System log tampering (file_event_lnx)"
+      ],
+      "status": "verified",
+      "firing": [
+        "Linux Logs Clearing Attempts"
+      ]
+    },
+    {
+      "id": "clear-syslog-shred",
+      "description": "Shredding system logs under /var/log — log clearing (anti-forensics)",
+      "techniques": [
+        "T1685.006"
+      ],
+      "claimed": [
+        "System log tampering (file_event_lnx)"
+      ],
+      "status": "verified",
+      "firing": [
+        "Linux Logs Clearing Attempts"
       ]
     },
     {
@@ -723,6 +747,20 @@
       "status": "verified",
       "firing": [
         "System Network Discovery - Linux"
+      ]
+    },
+    {
+      "id": "journal-vacuum",
+      "description": "journalctl --vacuum — deleting systemd journal logs (anti-forensics)",
+      "techniques": [
+        "T1685.006"
+      ],
+      "claimed": [
+        "systemd journal vacuum (proc_creation_lnx)"
+      ],
+      "status": "verified",
+      "firing": [
+        "Syslog Clearing or Removal Via System Utilities"
       ]
     },
     {

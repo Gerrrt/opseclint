@@ -33,7 +33,9 @@ const MAX_RULES_PER_FINDING: usize = 5;
 //    on load, so v3 caches carry the old expanded shape.
 // 5: `Search::Keywords` gained the `|all` flag and so is cached as a struct
 //    variant; a v4 cache holds the old tuple shape.
-const CACHE_VERSION: u32 = 5;
+// 6: technique keys are canonicalized through `attack::canonical`, so a v5
+//    cache can still hold rules under revoked ids.
+const CACHE_VERSION: u32 = 6;
 
 /// A resolved Sigma rule: metadata plus its parsed detection logic (when the
 /// rule could be lowered for evaluation).
@@ -138,6 +140,10 @@ fn level_rank(level: &str) -> u8 {
 
 /// Turn a Sigma tag like `attack.t1003.008` into a technique id `T1003.008`.
 /// Returns `None` for non-technique tags (tactics, groups, software, etc.).
+///
+/// A revoked id comes back as its replacement, so a ruleset tagged before
+/// ATT&CK v19 (`attack.t1070.002`) and one tagged after (`attack.t1685.006`)
+/// both index under the id the knowledge base uses.
 fn technique_from_tag(tag: &str) -> Option<String> {
     let rest = tag.strip_prefix("attack.")?;
     // Must look like t<digits>[.<digits>].
@@ -148,7 +154,7 @@ fn technique_from_tag(tag: &str) -> Option<String> {
     if body.is_empty() || !body.chars().all(|c| c.is_ascii_digit() || c == '.') {
         return None;
     }
-    Some(format!("T{body}"))
+    Some(crate::attack::canonical(&format!("T{body}")))
 }
 
 impl SigmaIndex {
@@ -608,6 +614,11 @@ mod tests {
         assert_eq!(technique_from_tag("attack.t1059").as_deref(), Some("T1059"));
         assert_eq!(technique_from_tag("attack.credential_access"), None);
         assert_eq!(technique_from_tag("attack.g0016"), None);
+        // Revoked ids index under their replacement.
+        assert_eq!(
+            technique_from_tag("attack.t1070.002").as_deref(),
+            Some("T1685.006")
+        );
     }
 
     #[test]

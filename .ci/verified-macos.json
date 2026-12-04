@@ -4,6 +4,34 @@
   "rules_indexed": 124,
   "results": [
     {
+      "id": "sip-disable",
+      "description": "Disabling System Integrity Protection — defense evasion",
+      "techniques": [
+        "T1685"
+      ],
+      "claimed": [
+        "SIP disabled via csrutil (proc_creation_macos)"
+      ],
+      "status": "unverified",
+      "not_firing": [
+        "Disable Security Tools"
+      ]
+    },
+    {
+      "id": "unified-log-erase",
+      "description": "Erasing the unified log — anti-forensics",
+      "techniques": [
+        "T1685.006"
+      ],
+      "claimed": [
+        "Unified log erase (proc_creation_macos)"
+      ],
+      "status": "unverified",
+      "not_firing": [
+        "Indicator Removal on Host - Clear Mac System Logs"
+      ]
+    },
+    {
       "id": "ard-kickstart",
       "description": "Enabling Apple Remote Desktop via kickstart — remote-management foothold",
       "techniques": [
@@ -106,7 +134,7 @@
       "id": "firewall-disable",
       "description": "Disabling the application firewall via socketfilterfw — defense impairment",
       "techniques": [
-        "T1562.004"
+        "T1686"
       ],
       "claimed": [
         "Application firewall disable (proc_creation_macos)"
@@ -172,7 +200,7 @@
       "id": "pfctl-disable",
       "description": "Disabling the packet filter via pfctl -d — defense impairment",
       "techniques": [
-        "T1562.004"
+        "T1686"
       ],
       "claimed": [
         "Packet filter disable via pfctl (proc_creation_macos)"
@@ -260,17 +288,6 @@
       "status": "no-rule"
     },
     {
-      "id": "sip-disable",
-      "description": "Disabling System Integrity Protection — defense evasion",
-      "techniques": [
-        "T1562.001"
-      ],
-      "claimed": [
-        "SIP disabled via csrutil (proc_creation_macos)"
-      ],
-      "status": "no-rule"
-    },
-    {
       "id": "ssh-lateral",
       "description": "Interactive SSH — potential lateral movement",
       "techniques": [
@@ -300,17 +317,6 @@
       ],
       "claimed": [
         "TCC database manipulation (file_event_macos)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "unified-log-erase",
-      "description": "Erasing the unified log — anti-forensics",
-      "techniques": [
-        "T1070.002"
-      ],
-      "claimed": [
-        "Unified log erase (proc_creation_macos)"
       ],
       "status": "no-rule"
     },
