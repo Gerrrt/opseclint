@@ -118,4 +118,9 @@ touching exactly one manifest directory.
 when Microsoft publishes a new schema and the manifests are migrated to it —
 `sync-packaging.sh` deliberately holds that line back from a version bump.
 
-Install: `winget install EzekielLabs.opseclint`
+**Status: not published.** opseclint is not in the winget catalog and there is no
+plan to submit it. The 1.2.0 submission
+([microsoft/winget-pkgs#411723](https://github.com/microsoft/winget-pkgs/pull/411723))
+was closed after Microsoft's static scan failed with an internal error on every
+rerun. These manifests are kept in sync but not submitted. On Windows, install from
+the release `.zip`, Scoop, or `cargo install opseclint`.
