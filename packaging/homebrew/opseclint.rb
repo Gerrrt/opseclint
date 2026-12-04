@@ -4,24 +4,24 @@
 class Opseclint < Formula
   desc "Analyze shell commands for ATT&CK techniques and detection coverage"
   homepage "https://github.com/ezekiellabs/opseclint"
-  version "1.4.0"
+  version "1.5.0"
   license "MIT"
 
   on_macos do
     on_arm do
       url "https://github.com/ezekiellabs/opseclint/releases/download/v#{version}/opseclint-v#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "f05e946da8ee617daaddee6b7676995c43bf8d3020d2faa64d4dc10523e8daf8"
+      sha256 "d6b6dd578b1b425c9f3021bf8e906490be14678123a0c1c5e8223a1eded91ad8"
     end
     on_intel do
       url "https://github.com/ezekiellabs/opseclint/releases/download/v#{version}/opseclint-v#{version}-x86_64-apple-darwin.tar.gz"
-      sha256 "aabf38598f4954bb2e6e035df206bcf40aa79f57ff53dfed229e035fcb9f7227"
+      sha256 "29763ced073989fec0a99a967891efe40b94cc4bfab787711e10ac2ab9a899ec"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/ezekiellabs/opseclint/releases/download/v#{version}/opseclint-v#{version}-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "3e0ab1cb476d331c01c41a189f5daf3de7b87e5fd3e25bf9b5b015be86f44bae"
+      sha256 "0169565ba4b7ef48e821d15b81dad4581861c44c3cd35ab269053f5d1cb4e0d7"
     end
   end
 
