@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-04
+
 ### Added
 
 - **Sigma's auditd rules are answered with auditd's own records.** Every one of
@@ -56,60 +58,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   costs nothing on the committed baselines, which stay byte-identical while
   every platform reads zero unverified.
 
-### Fixed
+- **Nineteen more entries recognize their action as a standalone sensor event.**
+  v1.4.0 built the whole non-execution path — ingest on all three formats,
+  standalone matching, verification against a derived record, per-log-source
+  scaffolding — and wired 13 of 233 entries to it, so in practice a file or
+  registry record with no command line matched almost nothing. Entries whose
+  `telemetry` already named a concrete record now carry the `event` axis that
+  says so: SSH private keys and `authorized_keys`, the Kubernetes
+  service-account token, `/etc/rc.local`, systemd `.timer` units, `~/.bashrc`,
+  the Docker socket, `/proc/1/root`, the `at` spool, `/sys/fs/selinux/enforce`,
+  macOS browser credential stores, `/etc/periodic`, cron tabs, and the RDP and
+  fodhelper registry values on Windows. On six auditd `PATH` records carrying no
+  command line at all, the same input went from **0 findings to 6**.
 
-- **A finding shows the rules that had something to say, not the five with the
-  highest severity.** Enrichment cut the candidate set to five *before* asking
-  any of them, and the cut ranks by severity then title — so a rule that fires
-  could be dropped in favour of five that do not. T1033 is the plainest case:
-  it carries six Linux rules, five ESXi ones at `medium` and `System Owner or
-  User Discovery - Linux` at `low`, so a `whoami` finding listed five refusals
-  about ESXCLI and omitted the only rule with anything to say about it. The
-  whole candidate set is now evaluated and cut afterwards, ranked by what the
-  rules answered — fires, then abstentions, then refusals — with the severity
-  ordering kept intact among rules that answered alike. A finding with no
-  matched command has nothing to rank by and comes out in exactly the order it
-  did before. Across the bundled examples this moves 24 firing rules into view
-  that were previously hidden behind refusals, at no measurable cost: rule
-  parsing dominates the run, and evaluation of the full set does not register
-  against it. Verification and `--coverage-gaps` were already drawing on the
-  full set and are unchanged.
-- **A synthesized path abstains where it used to refuse.** `Image` is
-  `/{basename}`: a command line names the program but not where it lives.
-  Compared as if it were the whole truth, a rule keyed `Image:
-  '/usr/sbin/screencapture'` came out a definite `NO-FIRE`, which the
-  verification gate reads as "the ruleset refutes this claim" — and it refutes
-  nothing of the sort. An event now records which of its fields are known only
-  as far as their final path segment, and a needle put to one is answered in
-  three values. The whole of the uncertainty is the directory, so a needle
-  naming none of it is a claim about the program and the segment we have
-  decides it — `|endswith: '/curl'`, the form real rules are written in, keeps
-  both firing and refusing. A needle that does name a directory gets
-  `INDETERMINATE` when it would match were the directory right, and `NO-FIRE`
-  when its own final segment disagrees with ours, because no directory can
-  rescue a rule that names another program. A `re` pattern is not decomposable
-  that way — an anchored `^/curl$` would match the stand-in and miss the real
-  path — so it abstains outright. An observed value clears the marking, since
-  a recorded path is exact. A detection line names the partial field when
-  nothing else is missing (`indeterminate (needs a full path for exe)`) rather
-  than abstaining without saying what it waits on — but only then, since
-  `Image` is partial on every synthesized event and naming it beside a
-  genuinely absent field would point at the wrong one.
-- **A keyword list carrying `|all` is read as a keyword list.** Written as a
-  map so it can hold the modifier, it lowered to a comparison against a field
-  named `""` — which no event carries, so the search abstained, and silently,
-  because an empty name is filtered out of the missing-field report. Fourteen
-  SigmaHQ rules are written that way, the auditd credential search among them.
-  `|all` now means every term rather than any. The cached rule shape changed
-  with it, so the Sigma cache version moves to 5.
-- **The auditd reader keeps auditd's own field names.** It normalized `exe` to
-  `Image` and rebuilt the argument vector into a `CommandLine`, then dropped
-  the record's own names — so a recorded event answered *less* than a
-  synthesized one, which had just learned to derive an `EXECVE` record from a
-  command line. `a0`…`aN`, `comm`, `exe` and `name` now ride alongside the
-  normalized names. `exe` matters most: it is the one field prediction refuses
-  to guess, because `insmod` resolves to `/usr/bin/kmod` and the difference is
-  the basename rather than the directory.
+  Chosen for whether the record *identifies the action on its own*: a write to
+  `/etc/rc.local` does, an outbound connection on tcp/22 does not, so `scp` and
+  `ssh` keep to the command axis rather than each claiming every SSH session in
+  a capture. The leaves are boundary-aware for the same reason — `suffix:
+  "/id_rsa"` carries the exclusion the command axis spells out with a `not`,
+  since a path ending in `id_rsa.pub` cannot end in `/id_rsa`, and a test pins
+  it.
+
+  No verdict moves and no claim is added. One measurable change: ten registry
+  rules that `uac-bypass-fodhelper` had been setting aside as a class it did not
+  model are now genuinely evaluated against its record (`inapplicable_rules` 26
+  → 16). Each of these entries also scaffolds its second rule now, under the
+  class's own logsource.
 
 ### Changed
 
@@ -244,36 +218,67 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   passing: a claim that names no real rule is the same defect whether or not
   the entry happens to verify.
 
-### Added
-
-- **Nineteen more entries recognize their action as a standalone sensor event.**
-  v1.4.0 built the whole non-execution path — ingest on all three formats,
-  standalone matching, verification against a derived record, per-log-source
-  scaffolding — and wired 13 of 233 entries to it, so in practice a file or
-  registry record with no command line matched almost nothing. Entries whose
-  `telemetry` already named a concrete record now carry the `event` axis that
-  says so: SSH private keys and `authorized_keys`, the Kubernetes
-  service-account token, `/etc/rc.local`, systemd `.timer` units, `~/.bashrc`,
-  the Docker socket, `/proc/1/root`, the `at` spool, `/sys/fs/selinux/enforce`,
-  macOS browser credential stores, `/etc/periodic`, cron tabs, and the RDP and
-  fodhelper registry values on Windows. On six auditd `PATH` records carrying no
-  command line at all, the same input went from **0 findings to 6**.
-
-  Chosen for whether the record *identifies the action on its own*: a write to
-  `/etc/rc.local` does, an outbound connection on tcp/22 does not, so `scp` and
-  `ssh` keep to the command axis rather than each claiming every SSH session in
-  a capture. The leaves are boundary-aware for the same reason — `suffix:
-  "/id_rsa"` carries the exclusion the command axis spells out with a `not`,
-  since a path ending in `id_rsa.pub` cannot end in `/id_rsa`, and a test pins
-  it.
-
-  No verdict moves and no claim is added. One measurable change: ten registry
-  rules that `uac-bypass-fodhelper` had been setting aside as a class it did not
-  model are now genuinely evaluated against its record (`inapplicable_rules` 26
-  → 16). Each of these entries also scaffolds its second rule now, under the
-  class's own logsource.
+- **`opseclint-mcp` requires `rmcp` 3.4 or later.** 3.4 deprecated the
+  `ServerInfo` alias in favour of `ServerConfig` (the same `InitializeResult`
+  underneath), which `-D warnings` turns into a build failure; the server now
+  names `ServerConfig`, and the floor moves with it since the new name does not
+  exist earlier. Dependencies are current as of release: `rmcp` 3.12, `clap`
+  4.6.10, `regex` 1.13.2, `tokio` 1.54, `serde_json` 1.0.154.
 
 ### Fixed
+
+- **A finding shows the rules that had something to say, not the five with the
+  highest severity.** Enrichment cut the candidate set to five *before* asking
+  any of them, and the cut ranks by severity then title — so a rule that fires
+  could be dropped in favour of five that do not. T1033 is the plainest case:
+  it carries six Linux rules, five ESXi ones at `medium` and `System Owner or
+  User Discovery - Linux` at `low`, so a `whoami` finding listed five refusals
+  about ESXCLI and omitted the only rule with anything to say about it. The
+  whole candidate set is now evaluated and cut afterwards, ranked by what the
+  rules answered — fires, then abstentions, then refusals — with the severity
+  ordering kept intact among rules that answered alike. A finding with no
+  matched command has nothing to rank by and comes out in exactly the order it
+  did before. Across the bundled examples this moves 24 firing rules into view
+  that were previously hidden behind refusals, at no measurable cost: rule
+  parsing dominates the run, and evaluation of the full set does not register
+  against it. Verification and `--coverage-gaps` were already drawing on the
+  full set and are unchanged.
+- **A synthesized path abstains where it used to refuse.** `Image` is
+  `/{basename}`: a command line names the program but not where it lives.
+  Compared as if it were the whole truth, a rule keyed `Image:
+  '/usr/sbin/screencapture'` came out a definite `NO-FIRE`, which the
+  verification gate reads as "the ruleset refutes this claim" — and it refutes
+  nothing of the sort. An event now records which of its fields are known only
+  as far as their final path segment, and a needle put to one is answered in
+  three values. The whole of the uncertainty is the directory, so a needle
+  naming none of it is a claim about the program and the segment we have
+  decides it — `|endswith: '/curl'`, the form real rules are written in, keeps
+  both firing and refusing. A needle that does name a directory gets
+  `INDETERMINATE` when it would match were the directory right, and `NO-FIRE`
+  when its own final segment disagrees with ours, because no directory can
+  rescue a rule that names another program. A `re` pattern is not decomposable
+  that way — an anchored `^/curl$` would match the stand-in and miss the real
+  path — so it abstains outright. An observed value clears the marking, since
+  a recorded path is exact. A detection line names the partial field when
+  nothing else is missing (`indeterminate (needs a full path for exe)`) rather
+  than abstaining without saying what it waits on — but only then, since
+  `Image` is partial on every synthesized event and naming it beside a
+  genuinely absent field would point at the wrong one.
+- **A keyword list carrying `|all` is read as a keyword list.** Written as a
+  map so it can hold the modifier, it lowered to a comparison against a field
+  named `""` — which no event carries, so the search abstained, and silently,
+  because an empty name is filtered out of the missing-field report. Fourteen
+  SigmaHQ rules are written that way, the auditd credential search among them.
+  `|all` now means every term rather than any. The cached rule shape changed
+  with it, so the Sigma cache version moves to 5.
+- **The auditd reader keeps auditd's own field names.** It normalized `exe` to
+  `Image` and rebuilt the argument vector into a `CommandLine`, then dropped
+  the record's own names — so a recorded event answered *less* than a
+  synthesized one, which had just learned to derive an `EXECVE` record from a
+  command line. `a0`…`aN`, `comm`, `exe` and `name` now ride alongside the
+  normalized names. `exe` matters most: it is the one field prediction refuses
+  to guess, because `insmod` resolves to `/usr/bin/kmod` and the difference is
+  the basename rather than the directory.
 
 - **A Sigma keyword carrying a wildcard was dead.** Keywords were matched with a
   literal `contains`, but a keyword is a substring search that may still carry
@@ -959,7 +964,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Human / JSON / SARIF output; a `--ci` gate; `--sigma` enrichment from a real
   SigmaHQ checkout with an on-disk cache; a `--platform` selector.
 
-[Unreleased]: https://github.com/ezekiellabs/opseclint/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/ezekiellabs/opseclint/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/ezekiellabs/opseclint/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ezekiellabs/opseclint/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ezekiellabs/opseclint/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ezekiellabs/opseclint/compare/v1.1.0...v1.2.0
