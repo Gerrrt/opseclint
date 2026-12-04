@@ -299,7 +299,6 @@
       "description": "Flushing firewall rules — defense impairment",
       "techniques": [{ "id": "T1686", "name": "Disable or Modify System Firewall" }],
       "telemetry": ["execve() of iptables -F", "netfilter table changes"],
-      "detections": [{ "source": "Sigma", "rule": "Firewall rules flushed (proc_creation_lnx)", "confidence": "medium" }],
       "noise": 65
     },
     {
@@ -527,10 +526,11 @@
     {
       "id": "disable-audit",
       "match": { "line": { "contains": "auditctl" } },
+      "example": "auditctl -D",
       "description": "Manipulating the Linux audit subsystem — defense/telemetry impairment",
       "techniques": [{ "id": "T1685.004", "name": "Disable or Modify Tools: Disable or Modify Linux Audit System Log" }],
       "telemetry": ["execve() of auditctl", "changes to audit rules / auditd state"],
-      "detections": [{ "source": "Sigma", "rule": "Audit subsystem tampering (proc_creation_lnx)", "confidence": "high" }],
+      "detections": [{ "source": "Sigma", "rule": "Audit Rules Deleted Via Auditctl (proc_creation_lnx); deleting all rules with -D only, other auditctl changes are uncovered", "confidence": "high" }],
       "noise": 75
     },
     {
@@ -761,7 +761,6 @@
       "description": "Disabling shell history (HISTFILE) — impairing command logging",
       "techniques": [{ "id": "T1690", "name": "Prevent Command History Logging" }],
       "telemetry": ["shell setting HISTFILE=/dev/null or unsetting HISTFILE (no execve)", "command-history logging disabled for the session"],
-      "detections": [{ "source": "Sigma", "rule": "Shell history logging disabled (proc_creation_lnx)", "confidence": "medium" }],
       "noise": 55
     },
     {

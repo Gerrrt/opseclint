@@ -187,7 +187,6 @@
       "description": "Disabling System Integrity Protection — defense evasion",
       "techniques": [{ "id": "T1685", "name": "Disable or Modify Tools" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_EXEC of csrutil disable (recovery context)"],
-      "detections": [{ "source": "Sigma", "rule": "SIP disabled via csrutil (proc_creation_macos)", "confidence": "high" }],
       "noise": 78
     },
     {
@@ -261,7 +260,6 @@
       "description": "Erasing the unified log — anti-forensics",
       "techniques": [{ "id": "T1685.006", "name": "Disable or Modify Tools: Clear Linux or Mac System Logs" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_EXEC of /usr/bin/log erase"],
-      "detections": [{ "source": "Sigma", "rule": "Unified log erase (proc_creation_macos)", "confidence": "high" }],
       "noise": 72
     },
     {

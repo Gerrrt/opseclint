@@ -4,54 +4,6 @@
   "rules_indexed": 251,
   "results": [
     {
-      "id": "disable-audit",
-      "description": "Manipulating the Linux audit subsystem — defense/telemetry impairment",
-      "techniques": [
-        "T1685.004"
-      ],
-      "claimed": [
-        "Audit subsystem tampering (proc_creation_lnx)"
-      ],
-      "status": "unverified",
-      "not_firing": [
-        "Audit Rules Deleted Via Auditctl"
-      ]
-    },
-    {
-      "id": "histfile-tamper",
-      "description": "Disabling shell history (HISTFILE) — impairing command logging",
-      "techniques": [
-        "T1690"
-      ],
-      "claimed": [
-        "Shell history logging disabled (proc_creation_lnx)"
-      ],
-      "status": "unverified",
-      "not_firing": [
-        "ESXi Syslog Configuration Change Via ESXCLI"
-      ]
-    },
-    {
-      "id": "iptables-flush",
-      "description": "Flushing firewall rules — defense impairment",
-      "techniques": [
-        "T1686"
-      ],
-      "claimed": [
-        "Firewall rules flushed (proc_creation_lnx)"
-      ],
-      "status": "unverified",
-      "not_firing": [
-        "Bpfdoor TCP Ports Redirect",
-        "Disable System Firewall",
-        "Disabling Security Tools",
-        "Disabling Security Tools - Builtin",
-        "Flush Iptables Ufw Chain",
-        "Modify System Firewall",
-        "UFW Disable Attempt"
-      ]
-    },
-    {
       "id": "authorized-keys",
       "description": "Modification of SSH authorized_keys — persistence / account manipulation",
       "techniques": [
@@ -633,6 +585,20 @@
       "status": "verified",
       "firing": [
         "Overwriting the File with Dev Zero or Null"
+      ]
+    },
+    {
+      "id": "disable-audit",
+      "description": "Manipulating the Linux audit subsystem — defense/telemetry impairment",
+      "techniques": [
+        "T1685.004"
+      ],
+      "claimed": [
+        "Audit Rules Deleted Via Auditctl (proc_creation_lnx); deleting all rules with -D only, other auditctl changes are uncovered"
+      ],
+      "status": "verified",
+      "firing": [
+        "Audit Rules Deleted Via Auditctl"
       ]
     },
     {

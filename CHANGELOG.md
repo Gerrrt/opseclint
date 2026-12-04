@@ -23,6 +23,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   tagged after index under the same id; the Sigma cache version is bumped to
   drop old keys. The MCP `lookup_technique` tool answers a revoked id for its
   replacement and says so in `limits` rather than reporting it unmodeled.
+- **Five claims adjudicated now that the remap puts real rules in scope.**
+  Under the old ids these entries read NO-RULE because the pinned ruleset
+  tags them the new way. `disable-audit` is verified against "Audit Rules
+  Deleted Via Auditctl", with `auditctl -D` as its representative; the rule
+  covers clearing all rules and nothing else `auditctl` does. Four claims are
+  withdrawn because nothing in the ruleset fires on the action:
+  `iptables-flush` (the flush rule also wants a `ufw-logging-*` chain),
+  `histfile-tamper`, and on macOS `sip-disable` and `unified-log-erase` (the
+  log-clearing rule there covers `rm` under `/var/log`, not `log erase`).
+  Linux reads 40 verified, up from 36.
 
 ## [1.5.0] - 2026-12-04
 
