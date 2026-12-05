@@ -4,17 +4,6 @@
   "rules_indexed": 2220,
   "results": [
     {
-      "id": "amsi-bypass",
-      "description": "In-memory AMSI bypass via amsiInitFailed — defense impairment",
-      "techniques": [
-        "T1562.001"
-      ],
-      "claimed": [
-        "AMSI bypass via amsiInitFailed (ps_script)"
-      ],
-      "status": "no-rule"
-    },
-    {
       "id": "asreproast",
       "description": "AS-REP roasting via GetNPUsers (Impacket)",
       "techniques": [
@@ -22,50 +11,6 @@
       ],
       "claimed": [
         "AS-REP roasting via GetNPUsers (proc_creation_win / ps_script)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "clear-eventlog",
-      "description": "Clearing a Windows event log — anti-forensics",
-      "techniques": [
-        "T1070.001"
-      ],
-      "claimed": [
-        "Event log cleared via wevtutil (proc_creation_win)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "clear-eventlog-ps",
-      "description": "Clearing event logs via PowerShell — anti-forensics",
-      "techniques": [
-        "T1070.001"
-      ],
-      "claimed": [
-        "Event log cleared via PowerShell (ps_script)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "defender-disable",
-      "description": "Disabling Defender real-time monitoring — defense impairment",
-      "techniques": [
-        "T1562.001"
-      ],
-      "claimed": [
-        "Defender real-time protection disabled (ps_script)"
-      ],
-      "status": "no-rule"
-    },
-    {
-      "id": "defender-exclusion",
-      "description": "Adding a Defender exclusion path — defense impairment",
-      "techniques": [
-        "T1562.001"
-      ],
-      "claimed": [
-        "Defender exclusion added (ps_script)"
       ],
       "status": "no-rule"
     },
@@ -109,12 +54,54 @@
       "id": "netsh-firewall",
       "description": "Modifying the Windows firewall via netsh — defense impairment",
       "techniques": [
-        "T1562.004"
+        "T1686"
       ],
       "claimed": [
         "Firewall modification via netsh (proc_creation_win)"
       ],
       "status": "no-rule"
+    },
+    {
+      "id": "amsi-bypass",
+      "description": "In-memory AMSI bypass via amsiInitFailed — defense impairment",
+      "techniques": [
+        "T1685"
+      ],
+      "claimed": [
+        "AMSI bypass via amsiInitFailed (ps_script)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "AccessList",
+          "Application",
+          "Caption",
+          "Data",
+          "Description",
+          "EventID",
+          "Feature_Name",
+          "FilterName",
+          "Hashes",
+          "NewUacValue",
+          "NewValue",
+          "ObjectName",
+          "ObjectValueName",
+          "OldUacValue",
+          "OldValue",
+          "PrivilegeList",
+          "ProcessName",
+          "Provider_Name",
+          "Reason",
+          "Service",
+          "Value",
+          "param1",
+          "param2"
+        ],
+        "partial_fields": [
+          "Image"
+        ],
+        "inapplicable_rules": 52
+      }
     },
     {
       "id": "arp",
@@ -205,6 +192,46 @@
       }
     },
     {
+      "id": "clear-eventlog",
+      "description": "Clearing a Windows event log — anti-forensics",
+      "techniques": [
+        "T1685.005"
+      ],
+      "claimed": [
+        "Event log cleared via wevtutil (proc_creation_win)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "Channel",
+          "EventID",
+          "Operation",
+          "Provider_Name"
+        ],
+        "inapplicable_rules": 1
+      }
+    },
+    {
+      "id": "clear-eventlog-ps",
+      "description": "Clearing event logs via PowerShell — anti-forensics",
+      "techniques": [
+        "T1685.005"
+      ],
+      "claimed": [
+        "Event log cleared via PowerShell (ps_script)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "Channel",
+          "EventID",
+          "Operation",
+          "Provider_Name"
+        ],
+        "inapplicable_rules": 1
+      }
+    },
+    {
       "id": "cmstp",
       "description": "Executing an attacker INF via CMSTP — LOLBin proxy execution",
       "techniques": [
@@ -266,6 +293,90 @@
           "SubjectUserSid"
         ],
         "inapplicable_rules": 1
+      }
+    },
+    {
+      "id": "defender-disable",
+      "description": "Disabling Defender real-time monitoring — defense impairment",
+      "techniques": [
+        "T1685"
+      ],
+      "claimed": [
+        "Defender real-time protection disabled (ps_script)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "AccessList",
+          "Application",
+          "Caption",
+          "Data",
+          "Description",
+          "EventID",
+          "Feature_Name",
+          "FilterName",
+          "Hashes",
+          "NewUacValue",
+          "NewValue",
+          "ObjectName",
+          "ObjectValueName",
+          "OldUacValue",
+          "OldValue",
+          "PrivilegeList",
+          "ProcessName",
+          "Provider_Name",
+          "Reason",
+          "Service",
+          "Value",
+          "param1",
+          "param2"
+        ],
+        "partial_fields": [
+          "Image"
+        ],
+        "inapplicable_rules": 52
+      }
+    },
+    {
+      "id": "defender-exclusion",
+      "description": "Adding a Defender exclusion path — defense impairment",
+      "techniques": [
+        "T1685"
+      ],
+      "claimed": [
+        "Defender exclusion added (ps_script)"
+      ],
+      "status": "indeterminate",
+      "because": {
+        "missing_fields": [
+          "AccessList",
+          "Application",
+          "Caption",
+          "Data",
+          "Description",
+          "EventID",
+          "Feature_Name",
+          "FilterName",
+          "Hashes",
+          "NewUacValue",
+          "NewValue",
+          "ObjectName",
+          "ObjectValueName",
+          "OldUacValue",
+          "OldValue",
+          "PrivilegeList",
+          "ProcessName",
+          "Provider_Name",
+          "Reason",
+          "Service",
+          "Value",
+          "param1",
+          "param2"
+        ],
+        "partial_fields": [
+          "Image"
+        ],
+        "inapplicable_rules": 52
       }
     },
     {

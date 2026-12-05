@@ -453,8 +453,8 @@ mod tests {
         assert_eq!(id.len(), 36);
         assert_eq!(id.as_bytes()[14], b'4');
         // Real ATT&CK reference + technique tag.
-        assert!(yaml.contains("https://attack.mitre.org/techniques/T1070/002/"));
-        assert!(yaml.contains("attack.t1070.002"));
+        assert!(yaml.contains("https://attack.mitre.org/techniques/T1685/006/"));
+        assert!(yaml.contains("attack.t1685.006"));
     }
 
     #[test]

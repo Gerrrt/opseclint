@@ -327,7 +327,7 @@
       "id": "defender-disable",
       "match": { "line": { "contains": "disablerealtimemonitoring" } },
       "description": "Disabling Defender real-time monitoring — defense impairment",
-      "techniques": [{ "id": "T1562.001", "name": "Impair Defenses: Disable or Modify Tools" }],
+      "techniques": [{ "id": "T1685", "name": "Disable or Modify Tools" }],
       "telemetry": ["PowerShell 4104: Set-MpPreference -DisableRealtimeMonitoring $true"],
       "detections": [{ "source": "Sigma", "rule": "Defender real-time protection disabled (ps_script)", "confidence": "high" }],
       "noise": 78
@@ -336,7 +336,7 @@
       "id": "defender-exclusion",
       "match": { "line": { "contains": "-exclusionpath" } },
       "description": "Adding a Defender exclusion path — defense impairment",
-      "techniques": [{ "id": "T1562.001", "name": "Impair Defenses: Disable or Modify Tools" }],
+      "techniques": [{ "id": "T1685", "name": "Disable or Modify Tools" }],
       "telemetry": ["PowerShell 4104: Add-MpPreference -ExclusionPath"],
       "detections": [{ "source": "Sigma", "rule": "Defender exclusion added (ps_script)", "confidence": "high" }],
       "noise": 70
@@ -345,7 +345,7 @@
       "id": "netsh-firewall",
       "match": { "line": { "contains": "advfirewall set" } },
       "description": "Modifying the Windows firewall via netsh — defense impairment",
-      "techniques": [{ "id": "T1562.004", "name": "Impair Defenses: Disable or Modify System Firewall" }],
+      "techniques": [{ "id": "T1686", "name": "Disable or Modify System Firewall" }],
       "telemetry": ["Sysmon EID 1: netsh.exe advfirewall set ... state off"],
       "detections": [{ "source": "Sigma", "rule": "Firewall modification via netsh (proc_creation_win)", "confidence": "medium" }],
       "noise": 64
@@ -354,7 +354,7 @@
       "id": "clear-eventlog",
       "match": { "program": "wevtutil", "args": { "contains": "cl" } },
       "description": "Clearing a Windows event log — anti-forensics",
-      "techniques": [{ "id": "T1070.001", "name": "Indicator Removal: Clear Windows Event Logs" }],
+      "techniques": [{ "id": "T1685.005", "name": "Disable or Modify Tools: Clear Windows Event Logs" }],
       "telemetry": ["Sysmon EID 1: wevtutil.exe cl", "Security 1102 (audit log cleared)"],
       "detections": [{ "source": "Sigma", "rule": "Event log cleared via wevtutil (proc_creation_win)", "confidence": "high" }],
       "noise": 76
@@ -363,7 +363,7 @@
       "id": "clear-eventlog-ps",
       "match": { "line": { "contains": "clear-eventlog" } },
       "description": "Clearing event logs via PowerShell — anti-forensics",
-      "techniques": [{ "id": "T1070.001", "name": "Indicator Removal: Clear Windows Event Logs" }],
+      "techniques": [{ "id": "T1685.005", "name": "Disable or Modify Tools: Clear Windows Event Logs" }],
       "telemetry": ["PowerShell 4104: Clear-EventLog", "Security 1102 (audit log cleared)"],
       "detections": [{ "source": "Sigma", "rule": "Event log cleared via PowerShell (ps_script)", "confidence": "high" }],
       "noise": 76
@@ -615,7 +615,7 @@
       "id": "amsi-bypass",
       "match": { "line": { "contains": "amsiinitfailed" } },
       "description": "In-memory AMSI bypass via amsiInitFailed — defense impairment",
-      "techniques": [{ "id": "T1562.001", "name": "Impair Defenses: Disable or Modify Tools" }],
+      "techniques": [{ "id": "T1685", "name": "Disable or Modify Tools" }],
       "telemetry": ["PowerShell 4104: reflection patching AmsiUtils amsiInitFailed", "AMSI bypass performed before script execution"],
       "detections": [{ "source": "Sigma", "rule": "AMSI bypass via amsiInitFailed (ps_script)", "confidence": "high" }],
       "noise": 70

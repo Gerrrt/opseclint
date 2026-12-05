@@ -288,7 +288,7 @@
       "id": "selinux-disable",
       "match": { "line": { "contains": "setenforce 0" }, "event": { "class": "file", "field": "TargetFilename", "eq": "/sys/fs/selinux/enforce" } },
       "description": "Disabling SELinux enforcement — defense impairment",
-      "techniques": [{ "id": "T1562.001", "name": "Impair Defenses: Disable or Modify Tools" }],
+      "techniques": [{ "id": "T1685", "name": "Disable or Modify Tools" }],
       "telemetry": ["execve() of setenforce", "write to /sys/fs/selinux/enforce"],
       "detections": [{ "source": "Sigma", "rule": "SELinux enforcement disabled (proc_creation_lnx)", "confidence": "high" }],
       "noise": 75
@@ -297,9 +297,8 @@
       "id": "iptables-flush",
       "match": { "program": "iptables", "args": { "contains": "-F" } },
       "description": "Flushing firewall rules — defense impairment",
-      "techniques": [{ "id": "T1562.004", "name": "Impair Defenses: Disable or Modify System Firewall" }],
+      "techniques": [{ "id": "T1686", "name": "Disable or Modify System Firewall" }],
       "telemetry": ["execve() of iptables -F", "netfilter table changes"],
-      "detections": [{ "source": "Sigma", "rule": "Firewall rules flushed (proc_creation_lnx)", "confidence": "medium" }],
       "noise": 65
     },
     {
@@ -308,7 +307,7 @@
       "example": "chattr -i /etc/passwd",
       "description": "Setting file attributes (e.g. immutable) — hide artifacts / resist removal",
       "techniques": [
-        { "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac" },
+        { "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac Permissions" },
         { "id": "T1564", "name": "Hide Artifacts" }
       ],
       "telemetry": ["execve() of chattr", "ioctl(FS_IOC_SETFLAGS)"],
@@ -319,7 +318,7 @@
       "id": "chmod-exec",
       "match": { "program": "chmod", "args": { "contains": "+x" } },
       "description": "Making a file executable — staging a dropped payload",
-      "techniques": [{ "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac" }],
+      "techniques": [{ "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac Permissions" }],
       "telemetry": ["execve() of chmod", "chmod() syscall setting execute bit"],
       "detections": [{ "source": "Sigma", "rule": "File or Folder Permissions Change (auditd)", "confidence": "low" }],
       "noise": 40
@@ -527,17 +526,18 @@
     {
       "id": "disable-audit",
       "match": { "line": { "contains": "auditctl" } },
+      "example": "auditctl -D",
       "description": "Manipulating the Linux audit subsystem — defense/telemetry impairment",
-      "techniques": [{ "id": "T1562.012", "name": "Impair Defenses: Disable or Modify Linux Audit System" }],
+      "techniques": [{ "id": "T1685.004", "name": "Disable or Modify Tools: Disable or Modify Linux Audit System Log" }],
       "telemetry": ["execve() of auditctl", "changes to audit rules / auditd state"],
-      "detections": [{ "source": "Sigma", "rule": "Audit subsystem tampering (proc_creation_lnx)", "confidence": "high" }],
+      "detections": [{ "source": "Sigma", "rule": "Audit Rules Deleted Via Auditctl (proc_creation_lnx); deleting all rules with -D only, other auditctl changes are uncovered", "confidence": "high" }],
       "noise": 75
     },
     {
       "id": "clear-syslog-rm",
       "match": { "program": "rm", "args": { "path_under": "/var/log" } },
       "description": "Deleting system logs under /var/log — log clearing (anti-forensics)",
-      "techniques": [{ "id": "T1070.002", "name": "Indicator Removal: Clear Linux or Mac System Logs" }],
+      "techniques": [{ "id": "T1685.006", "name": "Disable or Modify Tools: Clear Linux or Mac System Logs" }],
       "telemetry": ["unlink() under /var/log — auditd file watch"],
       "detections": [{ "source": "Sigma", "rule": "System log tampering (file_event_lnx)", "confidence": "medium" }],
       "noise": 60
@@ -546,7 +546,7 @@
       "id": "clear-syslog-truncate",
       "match": { "program": "truncate", "args": { "path_under": "/var/log" } },
       "description": "Truncating system logs under /var/log — log clearing (anti-forensics)",
-      "techniques": [{ "id": "T1070.002", "name": "Indicator Removal: Clear Linux or Mac System Logs" }],
+      "techniques": [{ "id": "T1685.006", "name": "Disable or Modify Tools: Clear Linux or Mac System Logs" }],
       "telemetry": ["truncate() under /var/log — auditd file watch"],
       "detections": [{ "source": "Sigma", "rule": "System log tampering (file_event_lnx)", "confidence": "medium" }],
       "noise": 60
@@ -555,7 +555,7 @@
       "id": "clear-syslog-shred",
       "match": { "program": "shred", "args": { "path_under": "/var/log" } },
       "description": "Shredding system logs under /var/log — log clearing (anti-forensics)",
-      "techniques": [{ "id": "T1070.002", "name": "Indicator Removal: Clear Linux or Mac System Logs" }],
+      "techniques": [{ "id": "T1685.006", "name": "Disable or Modify Tools: Clear Linux or Mac System Logs" }],
       "telemetry": ["write()/unlink() under /var/log — auditd file watch"],
       "detections": [{ "source": "Sigma", "rule": "System log tampering (file_event_lnx)", "confidence": "medium" }],
       "noise": 60
@@ -564,7 +564,7 @@
       "id": "journal-vacuum",
       "match": { "program": "journalctl", "args": { "prefix": "--vacuum" } },
       "description": "journalctl --vacuum — deleting systemd journal logs (anti-forensics)",
-      "techniques": [{ "id": "T1070.002", "name": "Indicator Removal: Clear Linux or Mac System Logs" }],
+      "techniques": [{ "id": "T1685.006", "name": "Disable or Modify Tools: Clear Linux or Mac System Logs" }],
       "telemetry": ["execve() of journalctl --vacuum-*", "unlink() of journal files under /var/log/journal"],
       "detections": [{ "source": "Sigma", "rule": "systemd journal vacuum (proc_creation_lnx)", "confidence": "high" }],
       "noise": 70
@@ -759,9 +759,8 @@
       "id": "histfile-tamper",
       "match": { "line": { "contains": "histfile" } },
       "description": "Disabling shell history (HISTFILE) — impairing command logging",
-      "techniques": [{ "id": "T1562.003", "name": "Impair Defenses: Impair Command History Logging" }],
+      "techniques": [{ "id": "T1690", "name": "Prevent Command History Logging" }],
       "telemetry": ["shell setting HISTFILE=/dev/null or unsetting HISTFILE (no execve)", "command-history logging disabled for the session"],
-      "detections": [{ "source": "Sigma", "rule": "Shell history logging disabled (proc_creation_lnx)", "confidence": "medium" }],
       "noise": 55
     },
     {

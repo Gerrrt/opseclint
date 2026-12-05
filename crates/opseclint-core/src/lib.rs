@@ -58,6 +58,7 @@
 #![warn(missing_docs)]
 
 pub mod analyzer;
+pub mod attack;
 pub mod edr;
 pub mod kb;
 pub mod matcher;

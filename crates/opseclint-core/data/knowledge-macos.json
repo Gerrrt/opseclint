@@ -185,9 +185,8 @@
       "id": "sip-disable",
       "match": { "line": { "contains": "csrutil disable" } },
       "description": "Disabling System Integrity Protection — defense evasion",
-      "techniques": [{ "id": "T1562.001", "name": "Impair Defenses: Disable or Modify Tools" }],
+      "techniques": [{ "id": "T1685", "name": "Disable or Modify Tools" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_EXEC of csrutil disable (recovery context)"],
-      "detections": [{ "source": "Sigma", "rule": "SIP disabled via csrutil (proc_creation_macos)", "confidence": "high" }],
       "noise": 78
     },
     {
@@ -259,9 +258,8 @@
       "id": "unified-log-erase",
       "match": { "line": { "contains": "log erase" } },
       "description": "Erasing the unified log — anti-forensics",
-      "techniques": [{ "id": "T1070.002", "name": "Indicator Removal: Clear Linux or Mac System Logs" }],
+      "techniques": [{ "id": "T1685.006", "name": "Disable or Modify Tools: Clear Linux or Mac System Logs" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_EXEC of /usr/bin/log erase"],
-      "detections": [{ "source": "Sigma", "rule": "Unified log erase (proc_creation_macos)", "confidence": "high" }],
       "noise": 72
     },
     {
@@ -503,7 +501,7 @@
       "id": "firewall-disable",
       "match": { "program": "socketfilterfw", "args": { "joined": { "contains": "setglobalstate off" } } },
       "description": "Disabling the application firewall via socketfilterfw — defense impairment",
-      "techniques": [{ "id": "T1562.004", "name": "Impair Defenses: Disable or Modify System Firewall" }],
+      "techniques": [{ "id": "T1686", "name": "Disable or Modify System Firewall" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_EXEC of socketfilterfw with --setglobalstate off"],
       "detections": [{ "source": "Sigma", "rule": "Application firewall disable (proc_creation_macos)", "confidence": "high" }],
       "noise": 55
@@ -512,7 +510,7 @@
       "id": "pfctl-disable",
       "match": { "program": "pfctl", "args": { "contains": "-d" } },
       "description": "Disabling the packet filter via pfctl -d — defense impairment",
-      "techniques": [{ "id": "T1562.004", "name": "Impair Defenses: Disable or Modify System Firewall" }],
+      "techniques": [{ "id": "T1686", "name": "Disable or Modify System Firewall" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_EXEC of /sbin/pfctl with -d"],
       "detections": [{ "source": "Sigma", "rule": "Packet filter disable via pfctl (proc_creation_macos)", "confidence": "medium" }],
       "noise": 50
@@ -530,7 +528,7 @@
       "id": "chflags-uchg",
       "match": { "program": "chflags", "args": { "contains": "uchg" } },
       "description": "Setting the immutable (uchg) flag — protect a dropped artifact",
-      "techniques": [{ "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac" }],
+      "techniques": [{ "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac Permissions" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_SETFLAGS setting the user-immutable flag"],
       "detections": [{ "source": "Sigma", "rule": "Immutable flag set via chflags (proc_creation_macos)", "confidence": "low" }],
       "noise": 45
@@ -539,7 +537,7 @@
       "id": "chmod-exec",
       "match": { "program": "chmod", "args": { "contains": "+x" } },
       "description": "Making a file executable — staging a dropped payload",
-      "techniques": [{ "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac" }],
+      "techniques": [{ "id": "T1222.002", "name": "File and Directory Permissions Modification: Linux and Mac Permissions" }],
       "telemetry": ["ES_EVENT_TYPE_NOTIFY_SETMODE adding the execute bit"],
       "detections": [{ "source": "Sigma", "rule": "Executable bit set via chmod (proc_creation_macos)", "confidence": "low" }],
       "noise": 40

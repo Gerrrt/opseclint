@@ -244,6 +244,13 @@ impl Opseclint {
                 None,
             ));
         }
+        // The knowledge base is written in current ATT&CK ids. A revoked id
+        // (`T1070.002`, reissued as `T1685.006` in v19) would otherwise match
+        // nothing and come back as "not modeled", which is exactly the false
+        // absence the check above exists to prevent. Answer for its
+        // replacement, and say so in `limits`.
+        let requested = wanted.clone();
+        let wanted = opseclint_core::attack::canonical(&wanted);
         // Built once rather than per candidate: this is the inner loop over
         // every entry in every base.
         let sub_prefix = format!("{wanted}.");
@@ -296,6 +303,11 @@ impl Opseclint {
         let mut limits = vec![
             "Coverage here is opseclint's knowledge base, not ATT&CK itself. A technique with no modeled action is one this project has not modeled — draw no conclusion about whether it is detectable in your environment.".to_string(),
         ];
+        if wanted != requested {
+            limits.push(format!(
+                "`{requested}` is a revoked ATT&CK id; MITRE reissued it as `{wanted}`, and these results are for `{wanted}`."
+            ));
+        }
         let empty: Vec<&str> = platforms
             .iter()
             .filter(|p| p.actions.is_empty())
@@ -320,7 +332,7 @@ impl Opseclint {
 
         Ok(Json(LookupOutput {
             summary,
-            technique_id: wanted,
+            technique_id: requested,
             platforms,
             limits,
         }))
@@ -765,6 +777,22 @@ detection:
             .0;
         assert_eq!(out.technique_id, "T1105");
         assert!(!out.platforms[0].actions.is_empty());
+    }
+
+    #[test]
+    fn a_revoked_id_is_answered_for_its_replacement_and_says_so() {
+        // T1070.002 was reissued as T1685.006 in ATT&CK v19. Answering it as
+        // "not modeled" would be a false absence.
+        let out = server()
+            .lookup_technique(Parameters(LookupArgs {
+                technique_id: "T1070.002".into(),
+                platform: Some(PlatformArg::Linux),
+            }))
+            .expect("a well-formed id")
+            .0;
+        assert_eq!(out.technique_id, "T1070.002");
+        assert!(!out.platforms[0].actions.is_empty());
+        assert!(out.limits.iter().any(|l| l.contains("T1685.006")));
     }
 
     #[test]

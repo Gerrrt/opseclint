@@ -33,7 +33,9 @@ const MAX_RULES_PER_FINDING: usize = 5;
 //    on load, so v3 caches carry the old expanded shape.
 // 5: `Search::Keywords` gained the `|all` flag and so is cached as a struct
 //    variant; a v4 cache holds the old tuple shape.
-const CACHE_VERSION: u32 = 5;
+// 6: technique keys are canonicalized through `attack::canonical`, so a v5
+//    cache can still hold rules under revoked ids.
+const CACHE_VERSION: u32 = 6;
 
 /// A resolved Sigma rule: metadata plus its parsed detection logic (when the
 /// rule could be lowered for evaluation).
@@ -138,6 +140,10 @@ fn level_rank(level: &str) -> u8 {
 
 /// Turn a Sigma tag like `attack.t1003.008` into a technique id `T1003.008`.
 /// Returns `None` for non-technique tags (tactics, groups, software, etc.).
+///
+/// A revoked id comes back as its replacement, so a ruleset tagged before
+/// ATT&CK v19 (`attack.t1070.002`) and one tagged after (`attack.t1685.006`)
+/// both index under the id the knowledge base uses.
 fn technique_from_tag(tag: &str) -> Option<String> {
     let rest = tag.strip_prefix("attack.")?;
     // Must look like t<digits>[.<digits>].
@@ -148,7 +154,7 @@ fn technique_from_tag(tag: &str) -> Option<String> {
     if body.is_empty() || !body.chars().all(|c| c.is_ascii_digit() || c == '.') {
         return None;
     }
-    Some(format!("T{body}"))
+    Some(crate::attack::canonical(&format!("T{body}")))
 }
 
 impl SigmaIndex {
@@ -217,7 +223,10 @@ impl SigmaIndex {
         // like T1059.001 carries ~180 rules upstream.
         let mut seen: HashSet<&str> = HashSet::new();
         for tid in technique_ids {
-            if let Some(rules) = self.by_technique.get(tid) {
+            // Keys were canonicalized at ingest, so a caller's id must be too:
+            // otherwise a revoked id (`T1070.002`) finds nothing although the
+            // rules tagged with it are right there under `T1685.006`.
+            if let Some(rules) = self.by_technique.get(&crate::attack::canonical(tid)) {
                 for r in rules {
                     if seen.insert(r.id.as_str()) {
                         out.push(r.clone());
@@ -608,6 +617,11 @@ mod tests {
         assert_eq!(technique_from_tag("attack.t1059").as_deref(), Some("T1059"));
         assert_eq!(technique_from_tag("attack.credential_access"), None);
         assert_eq!(technique_from_tag("attack.g0016"), None);
+        // Revoked ids index under their replacement.
+        assert_eq!(
+            technique_from_tag("attack.t1070.002").as_deref(),
+            Some("T1685.006")
+        );
     }
 
     #[test]
@@ -777,6 +791,26 @@ mod tests {
         assert!(
             !shown.iter().any(|r| r.title == "Zebra Snapshot Deletion"),
             "the firing rule sorts last on title and falls off the display cap"
+        );
+    }
+
+    /// A revoked id and its replacement are the same question, whichever one
+    /// the rules were tagged with and whichever one the caller asks.
+    #[test]
+    fn revoked_and_current_ids_retrieve_the_same_candidates() {
+        let mut index = SigmaIndex::default();
+        index.ingest_file(
+            "title: Old Tag\nid: 00000000-0000-4000-8000-000000000001\nlevel: high\n\
+             tags:\n  - attack.t1070.002\nlogsource:\n  product: linux\n  category: process_creation\n\
+             detection:\n  selection:\n    CommandLine|contains: '/var/log'\n  condition: selection\n",
+            "linux",
+        );
+        let old = index.candidate_rules(&["T1070.002".to_string()]);
+        let new = index.candidate_rules(&["T1685.006".to_string()]);
+        assert_eq!(old.len(), 1);
+        assert_eq!(
+            old.iter().map(|r| &r.id).collect::<Vec<_>>(),
+            new.iter().map(|r| &r.id).collect::<Vec<_>>()
         );
     }
 

@@ -88,7 +88,7 @@ pub fn build(report: &Report) -> Layer {
     Layer {
         name: format!("opseclint — {}", report.platform),
         versions: Versions {
-            attack: "16",
+            attack: opseclint_core::attack::ATTACK_VERSION,
             navigator: "4.9.5",
             layer: "4.5",
         },
